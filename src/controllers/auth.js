@@ -4,7 +4,7 @@ import AppError from '../utils/AppError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { signToken, userPayload } from '../utils/token.js';
 import { logActivity } from '../utils/logActivity.js';
-import { production } from '../config/production.js';
+import { PRODUCTION } from '../config/production.js';
 
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
@@ -27,7 +27,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     const token = user.createResetToken();
     await user.save({ validateBeforeSave: false });
     const link = `${process.env.CLIENT_URL?.split(',')[0] || 'http://localhost:5173'}/reset-password/${token}`;
-    if (!production) console.log(`Password reset link for ${user.email}: ${link}`);
+    if (!PRODUCTION) console.log(`Password reset link for ${user.email}: ${link}`);
     // TODO(buyer): send `link` by email here.
   }
   res.json({ success: true, message: 'If that email exists, a reset link has been sent.' });

@@ -4,9 +4,9 @@ import User from '../models/User.js';
 import Customer from '../models/Customer.js';
 import Task from '../models/Task.js';
 import ActivityLog from '../models/ActivityLog.js';
-import { production } from '../config/production.js';
+import { PRODUCTION } from '../config/production.js';
 
-if (production && !process.argv.includes('--force')) {
+if (PRODUCTION && !process.argv.includes('--force')) {
   console.error('Refusing to seed in production without --force (this deletes existing data).');
   process.exit(1);
 }

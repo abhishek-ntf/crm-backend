@@ -5,15 +5,16 @@ import morgan from 'morgan';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import routes from './routes/index.js';
-import { production } from './config/production.js';
+import { LOCAL_CORS_ORIGINS, PRODUCTION, PRODUCTION_CORS_ORIGINS } from './config/production.js';
 import { notFound, errorHandler } from './middleware/error.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
-if (production) app.set('trust proxy', 1); // Render/Railway/Heroku sit behind a proxy
+if (PRODUCTION) app.set('trust proxy', 1); // Render/Railway/Heroku sit behind a proxy
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(','), credentials: true }));
+const defaultCorsOrigins = PRODUCTION ? PRODUCTION_CORS_ORIGINS : LOCAL_CORS_ORIGINS;
+app.use(cors({ origin: (process.env.CLIENT_URL || defaultCorsOrigins).split(',').map((origin) => origin.trim()), credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));

@@ -1,5 +1,5 @@
 import AppError from '../utils/AppError.js';
-import { production } from '../config/production.js';
+import { PRODUCTION } from '../config/production.js';
 
 export const notFound = (req, res, next) =>
   next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404));
@@ -22,10 +22,10 @@ export const errorHandler = (err, req, res, next) => {
     message = 'Invalid or expired token';
   }
 
-  if (status === 500 && production) message = 'Internal server error';
+  if (status === 500 && PRODUCTION) message = 'Internal server error';
   res.status(status).json({
     success: false,
     message,
-    ...(!production && { stack: err.stack }),
+    ...(!PRODUCTION && { stack: err.stack }),
   });
 };

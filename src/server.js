@@ -1,20 +1,24 @@
 import 'dotenv/config';
 import app from './app.js';
 import { connectDB } from './config/db.js';
-import { production } from './config/production.js';
+import { LOCAL_PORT, PRODUCTION } from './config/production.js';
 
 const secret = process.env.JWT_SECRET || '';
 if (secret.length < 32 || secret.startsWith('change_this')) {
   const msg = 'JWT_SECRET must be a random string of at least 32 characters (see .env.example).';
-  if (production) { console.error(msg); process.exit(1); }
+  if (PRODUCTION) { console.error(msg); process.exit(1); }
   console.warn(`WARNING: ${msg}`);
 }
 
-const PORT = process.env.PORT || 5000;
+const PORT = PRODUCTION ? process.env.PORT || LOCAL_PORT : LOCAL_PORT;
 
-connectDB()
-  .then(() => app.listen(PORT, () => console.log(`API running on port ${PORT}`)))
-  .catch((err) => {
-    console.error('Startup failed:', err.message);
-    process.exit(1);
-  });
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`API listening on port ${PORT}`);
+
+  connectDB()
+    .then(() => console.log('Database connection ready'))
+    .catch((err) => {
+      console.error('Startup failed:', err.message);
+      server.close(() => process.exit(1));
+    });
+});
