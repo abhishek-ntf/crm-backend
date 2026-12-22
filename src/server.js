@@ -12,13 +12,17 @@ if (secret.length < 32 || secret.startsWith('change_this')) {
 
 const PORT = PRODUCTION ? process.env.PORT || LOCAL_PORT : LOCAL_PORT;
 
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(`API listening on port ${PORT}`);
-
-  connectDB()
-    .then(() => console.log('Database connection ready'))
-    .catch((err) => {
-      console.error('Startup failed:', err.message);
-      server.close(() => process.exit(1));
+const startServer = async () => {
+  try {
+    await connectDB();
+    console.log('Database connection ready');
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`API listening on port ${PORT}`);
     });
-});
+  } catch (err) {
+    console.error('Startup failed:', err.message);
+    process.exit(1);
+  }
+};
+
+startServer();
